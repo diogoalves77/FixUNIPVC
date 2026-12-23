@@ -11,7 +11,7 @@ Sistemas de Informação em Rede, 2026/2027. Avaliação dos protótipos do Proj
 | Aluno | GitHub |
 | --- | --- |
 | Diogo Alves | [@diogoalves77](https://github.com/diogoalves77) |
-| Gonçalo Peres Costa | Por declarar no Moodle |
+| Gonçalo Peres Costa | [@SurViVorG](https://github.com/SurViVorG) |
 
 Docente: [Pedro Moreira](https://github.com/pedromoreira-estg).
 
