@@ -66,6 +66,7 @@ h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; li
 }
 .proto-banner { background: var(--ink); color: var(--surface); font-size: 12px; padding: 5px 16px; display: flex; justify-content: space-between; gap: 8px; }
 .screen { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.screen > * { flex-shrink: 0; }
 .topbar { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; position: sticky; top: 0; background: var(--surface); z-index: 2; border-bottom: 1px solid transparent; }
 .topbar.bordered { border-bottom-color: var(--line); }
 .topbar h1 { font-size: 21px; font-weight: 800; flex: 1; letter-spacing: -0.01em; }
