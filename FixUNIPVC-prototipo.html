@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: app de telemóvel centrada; em ecrãs largos, painel lateral com notas do protótipo. Acento amarelo "sinalização". */
+/* Layout: app de telemóvel centrada. Acento amarelo "sinalização". */
 :root {
   --bg: #e9ecea;
   --surface: #ffffff;
@@ -51,37 +51,20 @@ button { cursor: pointer; }
 a { color: inherit; }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
 
-.stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 40px; min-height: 100%; padding: 0; }
+.stage { display: flex; justify-content: center; min-height: 100%; }
 @media (min-width: 960px) {
-  .stage { grid-template-columns: 340px 420px; justify-content: center; align-items: start; padding: 32px 24px; }
+  .stage { align-items: flex-start; padding: 32px 24px; }
 }
-
-/* Painel lateral */
-.notes { display: none; }
-@media (min-width: 960px) {
-  .notes { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 32px; }
-}
-.notes h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
-.notes h1 span { background: var(--accent); color: var(--accent-ink); padding: 0 6px; border-radius: 4px; }
-.notes p { margin: 0; color: var(--muted); max-width: 34ch; }
-.notes h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-family: var(--font-body); font-weight: 700; margin-bottom: 8px; }
-.screen-links { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.screen-links a { display: block; padding: 6px 10px; border-radius: 6px; text-decoration: none; }
-.screen-links a:hover { background: var(--surface); }
-.screen-links a.on { background: var(--surface); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
 .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-.notes .seg { background: var(--surface); }
-.notes .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 
 /* Telemóvel */
 .phone { width: 100%; max-width: 420px; min-height: 100%; background: var(--surface); display: flex; flex-direction: column; position: relative; }
 @media (min-width: 960px) {
-  .phone { min-height: 0; height: 860px; border-radius: 34px; border: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); overflow: hidden; }
+  .phone { min-height: 0; height: min(860px, calc(100vh - 64px)); border-radius: 34px; border: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); overflow: hidden; }
 }
 .proto-banner { background: var(--ink); color: var(--surface); font-size: 12px; padding: 5px 16px; display: flex; justify-content: space-between; gap: 8px; }
-@media (min-width: 960px) { .proto-banner { display: none; } }
 .screen { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
 .topbar { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; position: sticky; top: 0; background: var(--surface); z-index: 2; border-bottom: 1px solid transparent; }
 .topbar.bordered { border-bottom-color: var(--line); }
@@ -261,24 +244,6 @@ textarea { min-height: 80px; resize: vertical; }
 </head>
 <body>
 <div class="stage">
-  <aside class="notes">
-    <h1>Fix<span>UNIPVC</span></h1>
-    <p>Protótipo navegável para a Fase 1 do projeto de SIR. Reportar, votar e acompanhar problemas nos polos da UNIPVC. Todos os dados são exemplos.</p>
-    <div>
-      <h2>Ecrãs</h2>
-      <ul class="screen-links" id="screenLinks"></ul>
-    </div>
-    <div>
-      <h2>Ver como</h2>
-      <div class="seg" role="group" aria-label="Perfil de utilizador" id="roleSegAside"></div>
-    </div>
-    <div>
-      <h2>Tempo real (simulado)</h2>
-      <p style="margin-bottom:10px">A cada poucos segundos chegam votos, novas ocorrências e mudanças de estado, como chegariam por Socket.IO.</p>
-      <button class="btn small" id="liveToggle" type="button"></button>
-    </div>
-  </aside>
-
   <main class="phone" id="phone">
     <div class="proto-banner"><span>Protótipo · dados de exemplo</span><span id="bannerRole"></span></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -375,7 +340,7 @@ textarea { min-height: 80px; resize: vertical; }
     me: "Ana Costa",
     curso: "Eng.ª Informática · 2.º ano",
     filtro: { cat: "todas", estado: "abertos", ordem: "votos", escola: "ESTG" },
-    live: true,
+    live: false,
     draft: { cat: "", foto: null },
     nextId: 9,
     nextNotif: 5
@@ -401,18 +366,8 @@ textarea { min-height: 80px; resize: vertical; }
   const unread = () => notifs.filter(n => !n.lida).length;
 
   /* ---------- Rotas ---------- */
-  const SCREENS = [
-    ["entrar", "Entrar com email @ipvc.pt"],
-    ["feed", "Feed de problemas"],
-    ["problema-1", "Detalhe de um problema"],
-    ["novo", "Nova ocorrência"],
-    ["notificacoes", "Notificações"],
-    ["perfil", "Perfil"],
-    ["painel", "Painel dos serviços"]
-  ];
-
   function route() {
-    const h = (location.hash || "#feed").slice(1);
+    const h = (location.hash || "#entrar").slice(1);
     const m = h.match(/^problema-(\d+)$/);
     let html, tab = h;
     if (m && byId(+m[1])) { html = vDetail(byId(+m[1])); tab = "feed"; }
@@ -425,7 +380,7 @@ textarea { min-height: 80px; resize: vertical; }
     $("#screen").innerHTML = html;
     $("#screen").scrollTop = 0;
     renderTabbar(h === "entrar" ? null : tab);
-    renderAside(h);
+    renderBanner();
     if (h === "novo") bindNovo();
   }
 
@@ -448,17 +403,13 @@ textarea { min-height: 80px; resize: vertical; }
       '<button type="button" data-act="role" data-v="' + v + '" aria-pressed="' + (S.role === v) + '">' + l + "</button>").join("");
   }
 
-  function renderAside(h) {
-    $("#screenLinks").innerHTML = SCREENS.map(([k, l]) =>
-      '<li><a href="#' + k + '" class="' + (h === k || (k === "feed" && !location.hash) ? "on" : "") + '">' + l + "</a></li>").join("");
-    $("#roleSegAside").innerHTML = roleSeg();
-    $("#liveToggle").textContent = S.live ? "Pausar eventos ao vivo" : "Retomar eventos ao vivo";
+  function renderBanner() {
     $("#bannerRole").textContent = S.role === "servicos" ? "a ver como Serviços" : "a ver como Estudante";
   }
 
   /* ---------- Vistas ---------- */
   function liveBadge() {
-    return '<span class="live' + (S.live ? "" : " off") + '"><i></i>' + (S.live ? "Ao vivo" : "Pausado") + "</span>";
+    return S.live ? '<span class="live"><i></i>Ao vivo</span>' : "";
   }
 
   function vFeed() {
@@ -581,6 +532,10 @@ textarea { min-height: 80px; resize: vertical; }
       '<div class="field"><span class="lab">Ver o protótipo como</span><div class="seg" role="group" aria-label="Perfil de utilizador">' + roleSeg() + "</div></div></div>" +
       '<div class="section" style="padding:16px 0 0"><h3 class="pad">As minhas ocorrências</h3><div>' + (meus.length ? meus.map(card).join("") : '<div class="empty">Ainda não reportaste nada.</div>') + "</div></div>" +
       '<div class="section" style="padding:16px 0 0"><h3 class="pad">A seguir</h3><div>' + (sigo.length ? sigo.map(card).join("") : '<div class="empty">Não segues nenhum problema.</div>') + "</div></div>" +
+      '<div class="section"><h3>Opções do protótipo</h3>' +
+        '<div class="row-between"><span class="meta" style="margin:0">Eventos ao vivo simulados</span><button type="button" class="btn small" data-act="live">' + (S.live ? "Desligar" : "Ligar") + "</button></div>" +
+        '<div class="row-between"><span class="meta" style="margin:0">Repor os dados de exemplo</span><button type="button" class="btn small" data-act="reset">Recomeçar</button></div>' +
+      "</div>" +
       '<div class="pad" style="padding-top:16px;padding-bottom:24px"><a class="btn" href="#entrar" style="width:100%;text-decoration:none">Terminar sessão</a></div>';
   }
 
@@ -644,7 +599,7 @@ textarea { min-height: 80px; resize: vertical; }
   }
 
   function refresh(flashId) {
-    const h = (location.hash || "#feed").slice(1);
+    const h = (location.hash || "#entrar").slice(1);
     const scroll = $("#screen").scrollTop;
     const ae = document.activeElement && document.activeElement.id;
     if (h === "novo") { renderTabbar("novo"); return; }
@@ -684,6 +639,8 @@ textarea { min-height: 80px; resize: vertical; }
       toast("Estado atualizado para " + EST_SHORT[v], "Quem votou ou segue este problema foi notificado em tempo real.");
       refresh();
     }
+    else if (a === "reset") { try { sessionStorage.removeItem("cf-role"); } catch (e) { /* ignorar */ } location.hash = "#entrar"; location.reload(); }
+    else if (a === "live") { S.live = !S.live; refresh(); }
     else if (a === "readall") { notifs.forEach(n => n.lida = true); refresh(); }
     else if (a === "opennotif") { const n = notifs.find(x => x.id === id); if (n) n.lida = true; }
     else if (a === "ncat") {
@@ -699,8 +656,6 @@ textarea { min-height: 80px; resize: vertical; }
     if (el.dataset.act === "fescola") { S.filtro.escola = el.value; refresh(); }
     if (el.dataset.act === "fordem") { S.filtro.ordem = el.value; refresh(); }
   });
-
-  $("#liveToggle").addEventListener("click", () => { S.live = !S.live; refresh(); });
 
   document.addEventListener("submit", ev => {
     const f = ev.target;
@@ -811,6 +766,7 @@ textarea { min-height: 80px; resize: vertical; }
     refresh();
     if (Array.isArray(r)) toast(r[0], r[1], r[2]);
   }, 7000);
+
 
   window.addEventListener("hashchange", route);
   route();
